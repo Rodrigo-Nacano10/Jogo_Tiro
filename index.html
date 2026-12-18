@@ -206,9 +206,9 @@ function shoot(){
   g.kick = 1; g.flash = .07; S.light = 1; S.shake = Math.max(S.shake, .08);
   sfx.shot(); sfx.shell(); buzz(12);
   // posição da boca do cano e da janela de ejeção
-  const mz = gp(g, 70, -12), ej = gp(g, 8, -24);
+  const mz = gp(g, 0, -GL - 8), ej = gp(g, 12, -GL * .5);
   if (mz) S.tracers.push({ x: mz.x, y: mz.y, life: .06 });
-  if (ej) S.shells.push({ x: ej.x, y: ej.y, vx: -g.side * rnd(90, 170) + g.side * -20, vy: rnd(-260, -200),
+  if (ej) S.shells.push({ x: ej.x, y: ej.y, vx: rnd(130, 230), vy: rnd(-320, -230),
     rot: rnd(0, TAU), vr: rnd(-18, 18), life: 1.1 });
   // acerto: alvo mais próximo da mira
   let hit = null, bd = 1e9;
@@ -342,59 +342,79 @@ function drawFace(x, y, r, t){
   cx.fillStyle = danger > .7 ? '#ff3b30' : '#ffffffcc'; cx.fillRect(x - r, y + r + 12, r * 2 * (1 - danger), 5);
 }
 
-// Pistola original desenhada em perfil: boca do cano em +x, empunhadura para baixo
+// Pistola original em primeira pessoa: vista por trás, cano apontando para dentro da tela
+const GL = 175;
 function pistol(g){
-  const k = g.kick, slide = -k * 16;
-  // empunhadura
-  const gr = cx.createLinearGradient(-70, 0, -30, 70);
-  gr.addColorStop(0, '#2a2420'); gr.addColorStop(1, '#0f0c0a');
-  cx.fillStyle = gr;
-  cx.beginPath(); cx.moveTo(-56, 4); cx.lineTo(-24, 4); cx.lineTo(-34, 74); cx.quadraticCurveTo(-48, 82, -66, 76); cx.lineTo(-62, 10); cx.closePath(); cx.fill();
-  // textura da empunhadura
-  cx.strokeStyle = '#ffffff14'; cx.lineWidth = 1.2;
-  for (let i = 0; i < 7; i++){ cx.beginPath(); cx.moveTo(-58 + i * 2, 16 + i * 8); cx.lineTo(-32 + i * .2, 14 + i * 8); cx.stroke(); }
-  // base da armação
-  cx.fillStyle = '#20262d';
-  cx.beginPath(); cx.moveTo(-60, -2); cx.lineTo(50, -2); cx.lineTo(50, 8); cx.lineTo(18, 10); cx.lineTo(-24, 10); cx.lineTo(-60, 10); cx.closePath(); cx.fill();
-  // guarda-mato e gatilho
-  cx.strokeStyle = '#20262d'; cx.lineWidth = 5;
-  cx.beginPath(); cx.moveTo(-20, 9); cx.quadraticCurveTo(-18, 32, 6, 30); cx.quadraticCurveTo(22, 28, 20, 9); cx.stroke();
-  cx.strokeStyle = '#9aa4ae'; cx.lineWidth = 3.5;
-  cx.beginPath(); cx.moveTo(-4, 10); cx.quadraticCurveTo(-8, 20, -2, 24); cx.stroke();
-  // cano saindo do ferrolho
-  cx.fillStyle = '#3c444c'; cx.fillRect(48, -18, 22, 11);
-  cx.fillStyle = '#05070a'; cx.beginPath(); cx.ellipse(70, -12.5, 2, 4, 0, 0, TAU); cx.fill();
-  // ferrolho (recua no tiro)
-  cx.save(); cx.translate(slide, 0);
-  const sg = cx.createLinearGradient(0, -28, 0, 0);
-  sg.addColorStop(0, '#e9eef3'); sg.addColorStop(.35, '#a9b3bd'); sg.addColorStop(1, '#5d6670');
-  cx.fillStyle = sg;
-  cx.beginPath(); cx.moveTo(-64, -26); cx.lineTo(56, -26); cx.quadraticCurveTo(62, -26, 62, -20); cx.lineTo(62, -2); cx.lineTo(-64, -2); cx.closePath(); cx.fill();
-  // janela de ejeção (abre recortada no ferrolho)
-  cx.fillStyle = '#20262d'; cx.fillRect(0, -26, 20, 10);
-  // serrilhas
-  cx.strokeStyle = '#4a525b'; cx.lineWidth = 1.6;
-  for (let i = 0; i < 7; i++){ cx.beginPath(); cx.moveTo(-58 + i * 4, -24); cx.lineTo(-58 + i * 4, -6); cx.stroke(); }
-  // miras e cão
-  cx.fillStyle = '#1a1f24'; cx.fillRect(52, -31, 5, 5); cx.fillRect(-58, -31, 8, 5);
-  cx.fillStyle = '#ff3b30'; cx.fillRect(53.5, -30, 2, 2);
-  // brilho do metal
-  cx.fillStyle = '#ffffff55'; cx.fillRect(-60, -24, 112, 2.5);
+  const k = g.kick, s = g.side, sd = -s, sl = k * 16;
+  const wr = 32, wf = 18, hw = y => wr + (wf - wr) * (-y / GL);
+  // manga
+  const mg = cx.createLinearGradient(-70, 60, 70, 60);
+  mg.addColorStop(0, '#161c26'); mg.addColorStop(.5, '#2a3446'); mg.addColorStop(1, '#141922');
+  cx.fillStyle = mg;
+  cx.beginPath(); cx.moveTo(-50, 70); cx.lineTo(50, 70); cx.lineTo(78, 260); cx.lineTo(-78, 260); cx.closePath(); cx.fill();
+  // luva
+  const gg = cx.createLinearGradient(-50, 10, 50, 80);
+  gg.addColorStop(0, '#3a3a36'); gg.addColorStop(1, '#1a1a18');
+  cx.fillStyle = gg;
+  cx.beginPath(); cx.roundRect(-wr - 14, 4, (wr + 14) * 2, 78, 22); cx.fill();
+  cx.strokeStyle = '#ffffff18'; cx.lineWidth = 2;
+  for (let i = 0; i < 3; i++){ cx.beginPath(); cx.moveTo(-wr - 8, 26 + i * 16); cx.quadraticCurveTo(0, 32 + i * 16, wr + 8, 26 + i * 16); cx.stroke(); }
+  // polegar apoiado na lateral
+  cx.fillStyle = '#2e2e2b';
+  cx.beginPath(); cx.ellipse(-sd * (wr + 2), -16, 9, 26, sd * .12, 0, TAU); cx.fill();
+  // armação por baixo do ferrolho
+  cx.fillStyle = '#1b2026';
+  cx.beginPath(); cx.moveTo(-wr - 2, 14); cx.lineTo(wr + 2, 14); cx.lineTo(hw(-GL * .8) + 2, -GL * .8); cx.lineTo(-hw(-GL * .8) - 2, -GL * .8); cx.closePath(); cx.fill();
+  // cano (aparece quando o ferrolho recua)
+  cx.fillStyle = '#4a525b'; cx.fillRect(-wf * .45, -GL - 4, wf * .9, 24);
+  // ferrolho
+  cx.save(); cx.translate(0, sl);
+  // espessura lateral (lado de dentro visível)
+  cx.fillStyle = '#4d565f';
+  cx.beginPath(); cx.moveTo(sd * hw(0), 0); cx.lineTo(sd * hw(-GL), -GL); cx.lineTo(sd * (hw(-GL) + 3), -GL + 10); cx.lineTo(sd * (wr + 4), 16); cx.closePath(); cx.fill();
+  // face de cima
+  const tg = cx.createLinearGradient(-wr, 0, wr, 0);
+  tg.addColorStop(0, '#6f7882'); tg.addColorStop(.45, '#e6ecf1'); tg.addColorStop(.6, '#c3cbd3'); tg.addColorStop(1, '#5c646d');
+  cx.fillStyle = tg;
+  cx.beginPath(); cx.moveTo(-wr, 0); cx.lineTo(wr, 0); cx.lineTo(wf, -GL); cx.quadraticCurveTo(0, -GL - 5, -wf, -GL); cx.closePath(); cx.fill();
+  // serrilhas traseiras
+  cx.strokeStyle = '#3d454e'; cx.lineWidth = 1.8;
+  for (let y = -6; y > -40; y -= 5){ cx.beginPath(); cx.moveTo(-hw(y) + 3, y); cx.lineTo(hw(y) - 3, y); cx.stroke(); }
+  // janela de ejeção
+  cx.fillStyle = '#14181d';
+  cx.beginPath(); cx.moveTo(hw(-GL * .42) * .15, -GL * .42); cx.lineTo(hw(-GL * .42) * .8, -GL * .42); cx.lineTo(hw(-GL * .62) * .8, -GL * .62); cx.lineTo(hw(-GL * .62) * .15, -GL * .62); cx.closePath(); cx.fill();
+  // reflexo
+  cx.strokeStyle = '#ffffff70'; cx.lineWidth = 2.5;
+  cx.beginPath(); cx.moveTo(-wr * .1, -44); cx.lineTo(-wf * .1, -GL + 6); cx.stroke();
+  // massa de mira dianteira
+  cx.fillStyle = '#1a1f24'; cx.fillRect(-3.5, -GL - 9, 7, 10);
+  cx.fillStyle = '#ff3b30'; cx.beginPath(); cx.arc(0, -GL - 5, 1.8, 0, TAU); cx.fill();
+  // boca do cano
+  cx.fillStyle = '#050608'; cx.beginPath(); cx.ellipse(0, -GL + 1, wf * .32, 3, 0, 0, TAU); cx.fill();
+  // traseira do ferrolho com alça de mira
+  const rg = cx.createLinearGradient(0, 0, 0, 18);
+  rg.addColorStop(0, '#3f4750'); rg.addColorStop(1, '#22282e');
+  cx.fillStyle = rg; cx.fillRect(-wr, 0, wr * 2, 18);
+  cx.fillStyle = '#15191e';
+  cx.fillRect(-wr * .82, -10, wr * .62, 12); cx.fillRect(wr * .2, -10, wr * .62, 12);
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(-wr * .5, -4, 2, 0, TAU); cx.arc(wr * .5, -4, 2, 0, TAU); cx.fill();
   cx.restore();
-  cx.fillStyle = '#2a3038'; cx.beginPath(); cx.arc(-66, -16 + k * 3, 6, 0, TAU); cx.fill();
-  // clarão do disparo
+  // cão
+  cx.fillStyle = '#2a3038'; cx.beginPath(); cx.roundRect(-7, 16 - k * 6, 14, 12, 3); cx.fill();
+  // clarão
   if (g.flash > 0){
     const f = g.flash / .07;
-    cx.save(); cx.translate(72, -12.5); cx.globalCompositeOperation = 'lighter';
-    const rg = cx.createRadialGradient(0, 0, 0, 0, 0, 70 * f + 20);
-    rg.addColorStop(0, 'rgba(255,255,220,1)'); rg.addColorStop(.25, 'rgba(255,200,80,.9)'); rg.addColorStop(1, 'rgba(255,90,0,0)');
-    cx.fillStyle = rg; cx.beginPath(); cx.arc(0, 0, 70 * f + 20, 0, TAU); cx.fill();
-    cx.fillStyle = 'rgba(255,240,170,.95)';
+    cx.save(); cx.translate(0, -GL - 8); cx.globalCompositeOperation = 'lighter';
+    const fr = 80 * f + 24;
+    const fg = cx.createRadialGradient(0, 0, 0, 0, 0, fr);
+    fg.addColorStop(0, 'rgba(255,255,225,1)'); fg.addColorStop(.25, 'rgba(255,205,90,.9)'); fg.addColorStop(1, 'rgba(255,90,0,0)');
+    cx.fillStyle = fg; cx.beginPath(); cx.arc(0, 0, fr, 0, TAU); cx.fill();
+    cx.fillStyle = 'rgba(255,240,175,.95)';
     cx.beginPath();
-    const spikes = 9;
-    for (let i = 0; i <= spikes * 2; i++){
-      const a = (i / (spikes * 2)) * TAU, rr = i % 2 ? 8 : (i % 4 === 0 ? 58 : 30) * f * rnd(.7, 1.1);
-      const ox = Math.cos(a) * rr * (Math.cos(a) > 0 ? 1.6 : .6), oy = Math.sin(a) * rr * .7;
+    const n = 10, rot = Math.random() * TAU;
+    for (let i = 0; i <= n * 2; i++){
+      const a = rot + (i / (n * 2)) * TAU, rr = i % 2 ? 9 : rnd(28, 56) * f;
+      const ox = Math.cos(a) * rr, oy = Math.sin(a) * rr * 1.15 - (i % 2 ? 0 : 6 * f);
       i ? cx.lineTo(ox, oy) : cx.moveTo(ox, oy);
     }
     cx.fill();
@@ -404,23 +424,20 @@ function pistol(g){
 
 function drawGuns(){
   const now = performance.now() / 1000;
-  const g = Math.min(H / 300, W / 640) * 1.1;
+  const g = Math.min(H / 390, W / 760) * .92;
   const rl = S.reloading > 0 ? Math.sin((1 - S.reloading / RELOAD) * Math.PI) : 0;
   for (const gun of guns){
-    const s = gun.side;
+    const s = gun.side, k = gun.kick;
     const swayX = Math.max(-40, Math.min(40, -yawVel * 30)), swayY = Math.max(-30, Math.min(30, pitchVel * 25));
-    const bob = Math.sin(now * 1.6 + (s > 0 ? 1 : 0)) * 3;
-    const bx = W / 2 + s * W * .2 + swayX, by = H - 30 * g + swayY + bob + rl * H * .5;
-    const ang = Math.atan2(H / 2 - by, W / 2 - bx);
+    const bob = Math.sin(now * 1.6 + (s > 0 ? 1.3 : 0)) * 3;
+    const bx = W / 2 + s * W * .25 + swayX, by = H - 38 * g + swayY + bob + rl * H * .55;
+    const ax = W / 2 + s * W * .03, ay = H / 2 + H * .06;
+    const ang = Math.atan2(ay - by, ax - bx);
     cx.save();
-    cx.translate(bx - Math.cos(ang) * gun.kick * 18 * g, by - Math.sin(ang) * gun.kick * 18 * g);
-    cx.rotate(ang);
-    if (s > 0) cx.scale(1, -1);
-    cx.rotate(-gun.kick * .35 - rl * .6);
-    cx.scale(g, g);
-    cx.translate(-10, 0);
-    // sombra suave
-    cx.shadowColor = '#000a'; cx.shadowBlur = 14 * g; cx.shadowOffsetY = 6 * g;
+    cx.translate(bx - Math.cos(ang) * k * 24 * g, by - Math.sin(ang) * k * 24 * g);
+    cx.rotate(ang + Math.PI / 2 + s * (k * .08 + rl * .5));
+    cx.scale(g, g * (1 - k * .07));
+    cx.shadowColor = '#000b'; cx.shadowBlur = 16 * g; cx.shadowOffsetY = 8 * g;
     gun.m = cx.getTransform();
     pistol(gun);
     cx.restore();
@@ -455,7 +472,7 @@ function draw(dt){
   // luz do disparo iluminando a cena
   if (S.light > 0){
     cx.save(); cx.globalCompositeOperation = 'lighter';
-    const g = guns[nextGun ^ 1], mz = gp(g, 72, -12) || { x: W / 2, y: H };
+    const g = guns[nextGun ^ 1], mz = gp(g, 0, -GL) || { x: W / 2, y: H };
     const lg = cx.createRadialGradient(mz.x, mz.y, 0, mz.x, mz.y, Math.max(W, H) * .7);
     lg.addColorStop(0, `rgba(255,190,90,${.35 * S.light})`); lg.addColorStop(1, 'rgba(255,120,0,0)');
     cx.fillStyle = lg; cx.fillRect(0, 0, W, H);
